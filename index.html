@@ -600,7 +600,7 @@
                             <svg class="w-5 h-5 mr-2 text-pink-500" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
                             書類アップロード
                         </h3>
-                        <p class="text-xs text-slate-500">※ 写真はGoogleドライブのお客様フォルダに自動保存されます</p>
+                        <p class="text-xs text-slate-500">※ 書類は Dropbox のお客様フォルダ（例：2026年12月 / 2026-12-14_契約者名）に自動保存されます</p>
 
                         <!-- 契約書 -->
                         <div class="space-y-2">
@@ -690,6 +690,17 @@
                                 <input type="file" class="hidden" accept="image/*,.pdf" multiple onchange="addFiles(this, 'drProxyFiles', 'drProxyFileList', 'DR委任状')">
                             </label>
                         </div>
+
+                        <!-- DR契約書 -->
+                        <div class="space-y-2">
+                            <label class="block text-sm font-medium text-slate-700">DR契約書</label>
+                            <div id="drContractFileList" class="space-y-2"></div>
+                            <label class="inline-flex items-center gap-2 cursor-pointer px-4 py-2 rounded-lg border border-dashed border-slate-400 bg-white hover:bg-slate-50 text-sm text-slate-600 transition-colors">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                                ファイルを追加
+                                <input type="file" class="hidden" accept="image/*,.pdf" multiple onchange="addFiles(this, 'drContractFiles', 'drContractFileList', 'DR契約書')">
+                            </label>
+                        </div>
                     </div>
 
                     <!-- 担当・施工情報 -->
@@ -769,7 +780,7 @@
                 </form>
             </div>
             
-            <div class="mt-8 text-center"><p class="text-xs text-slate-400 font-medium">営業管理システム © 2026 Solar Sales Co.</p></div>
+            <div class="mt-8 text-center"><p class="text-xs text-slate-400 font-medium">© 2026 住マ居ル建装株式会社</p></div>
         </div>
     </div>
 
@@ -933,7 +944,7 @@
         // =========================================================
         // ファイル管理
         // =========================================================
-        const fileStore = { contractFiles: [], idFiles: [], bankFiles: [], otherFiles: [], layoutFiles: [], quoteFiles: [], powerInfoFiles: [], drProxyFiles: [] };
+        const fileStore = { contractFiles: [], idFiles: [], bankFiles: [], otherFiles: [], layoutFiles: [], quoteFiles: [], powerInfoFiles: [], drProxyFiles: [], drContractFiles: [] };
 
         function addFiles(input, storeKey, listId, label) {
             const files = Array.from(input.files);
@@ -1469,7 +1480,7 @@
                 };
 
                 // ファイルをBase64変換してdataに追加
-                const [contractB64, idB64, bankB64, otherB64, layoutB64, quoteB64, powerInfoB64, drProxyB64] = await Promise.all([
+                const [contractB64, idB64, bankB64, otherB64, layoutB64, quoteB64, powerInfoB64, drProxyB64, drContractB64] = await Promise.all([
                     Promise.all(fileStore.contractFiles.map(fileToBase64)),
                     Promise.all(fileStore.idFiles.map(fileToBase64)),
                     Promise.all(fileStore.bankFiles.map(fileToBase64)),
@@ -1477,7 +1488,8 @@
                     Promise.all(fileStore.layoutFiles.map(fileToBase64)),
                     Promise.all(fileStore.quoteFiles.map(fileToBase64)),
                     Promise.all(fileStore.powerInfoFiles.map(fileToBase64)),
-                    Promise.all(fileStore.drProxyFiles.map(fileToBase64))
+                    Promise.all(fileStore.drProxyFiles.map(fileToBase64)),
+                    Promise.all(fileStore.drContractFiles.map(fileToBase64))
                 ]);
                 data.contractFiles = contractB64;
                 data.idFiles = idB64;
@@ -1487,6 +1499,7 @@
                 data.quoteFiles = quoteB64;
                 data.powerInfoFiles = powerInfoB64;
                 data.drProxyFiles = drProxyB64;
+                data.drContractFiles = drContractB64;
 
                 const response = await fetch(GAS_WEB_APP_URL, {
                     method: "POST",
@@ -1501,7 +1514,7 @@
                 showSuccess({
                     customerId: result.customerId,
                     caseId: result.caseId,
-                    message: '契約情報をスプレッドシートに登録し、Googleドライブに書類を保存しました。',
+                    message: '契約情報をスプレッドシートに登録し、Dropbox のお客様フォルダに書類を保存しました。',
                     carryCase: null
                 });
                 contractSubmissionId = genSubmissionId(); // 次回送信用に更新
@@ -1644,7 +1657,7 @@
             const cf = document.getElementById('contract-form'); if (cf) cf.reset();
             // 添付の内部状態とリスト表示をクリア
             Object.keys(fileStore).forEach(k => { fileStore[k] = []; });
-            ['contractFileList','idFileList','bankFileList','otherFileList','layoutFileList','quoteFileList','powerInfoFileList','drProxyFileList']
+            ['contractFileList','idFileList','bankFileList','otherFileList','layoutFileList','quoteFileList','powerInfoFileList','drProxyFileList','drContractFileList']
                 .forEach(id => { const el = document.getElementById(id); if (el) el.innerHTML = ''; });
             clearCarry();
             // 既定値の再適用
